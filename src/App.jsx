@@ -1,25 +1,19 @@
 import { useState } from 'react'
 import { sendContact } from './contact.js'
 
-const MENU = [
-  { name: 'Espresso', desc: 'Tueste medio, origen Colombia.', price: '1,60 €' },
-  { name: 'Flat white', desc: 'Doble ristretto con leche texturizada.', price: '2,80 €' },
-  { name: 'Cold brew', desc: '18 horas de infusión en frío.', price: '3,20 €' },
-  { name: 'Medialunas', desc: 'De manteca, horneadas cada mañana.', price: '1,40 €' },
-  { name: 'Tostada de masa madre', desc: 'Con tomate, aceite de oliva y sal en escamas.', price: '3,50 €' },
-  { name: 'Tarta del día', desc: 'Pregunta en la barra: cambia cada día.', price: '3,90 €' },
-]
+// Fotos de Unsplash (licencia libre)
+const img = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
+const HERO = '1453614512568-c4024d13c247'
 
-const HOURS = [
-  ['Lunes a viernes', '7:30 – 19:00'],
-  ['Sábado', '9:00 – 20:00'],
-  ['Domingo', '9:00 – 14:00'],
+const PICKS = [
+  { id: '1509042239860-f550ce710b93', name: 'Flat white', price: '2,80 €' },
+  { id: '1461023058943-07fcbe16d735', name: 'Cold brew', price: '3,20 €' },
+  { id: '1495474472287-4d71bcdd2085', name: 'Café para llevar', price: '1,60 €' },
 ]
 
 function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState('idle') // idle | sending | ok | error
-
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   async function onSubmit(e) {
@@ -37,24 +31,17 @@ function ContactForm() {
 
   return (
     <form className="form" onSubmit={onSubmit}>
-      <label>
-        Nombre
-        <input name="name" value={form.name} onChange={update} required maxLength={100} autoComplete="name" />
-      </label>
-      <label>
-        Email
-        <input name="email" type="email" value={form.email} onChange={update} required maxLength={200} autoComplete="email" />
-      </label>
-      <label>
-        Mensaje
-        <textarea name="message" rows={5} value={form.message} onChange={update} required maxLength={2000} />
-      </label>
+      <div className="row">
+        <input name="name" placeholder="Nombre" aria-label="Nombre" value={form.name} onChange={update} required maxLength={100} autoComplete="name" />
+        <input name="email" type="email" placeholder="Email" aria-label="Email" value={form.email} onChange={update} required maxLength={200} autoComplete="email" />
+      </div>
+      <textarea name="message" rows={4} placeholder="¿En qué te ayudamos?" aria-label="Mensaje" value={form.message} onChange={update} required maxLength={2000} />
       <button className="btn" type="submit" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Enviando…' : 'Enviar mensaje'}
+        {status === 'sending' ? 'Enviando…' : 'Enviar'}
       </button>
       <p className="form-status" role="status" aria-live="polite">
-        {status === 'ok' && <span className="ok">¡Gracias! Recibimos tu mensaje y te responderemos pronto.</span>}
-        {status === 'error' && <span className="err">No pudimos enviar el mensaje. Inténtalo de nuevo en un momento.</span>}
+        {status === 'ok' && <span className="ok">¡Gracias! Te respondemos pronto.</span>}
+        {status === 'error' && <span className="err">No se pudo enviar. Inténtalo de nuevo.</span>}
       </p>
     </form>
   )
@@ -63,76 +50,56 @@ function ContactForm() {
 export default function App() {
   return (
     <>
-      <header className="nav">
-        <a href="#inicio" className="logo">☕ Café La Esquina</a>
-        <nav>
-          <a href="#carta">Carta</a>
-          <a href="#visitanos">Visítanos</a>
-          <a href="#contacto">Contacto</a>
+      <header className="hero" style={{ '--hero': `url(${img(HERO, 1800)})` }}>
+        <nav className="nav">
+          <a href="#" className="logo">La Esquina</a>
+          <a href="#contacto" className="nav-cta">Contacto</a>
         </nav>
+        <div className="hero-inner">
+          <p className="eyebrow">Café de especialidad · desde 2014</p>
+          <h1>Tu café de barrio,<br />hecho con calma.</h1>
+          <a className="btn" href="#carta">Ver la carta</a>
+        </div>
       </header>
 
       <main>
-        <section id="inicio" className="hero">
-          <div className="hero-inner">
-            <p className="eyebrow">Café de barrio desde 2014</p>
-            <h1>El café de siempre, en la esquina de siempre.</h1>
-            <p className="lead">
-              Café de especialidad, pastelería casera y una mesa junto a la ventana
-              para empezar el día sin prisas.
-            </p>
-            <div className="hero-actions">
-              <a className="btn" href="#carta">Ver la carta</a>
-              <a className="btn btn-ghost" href="#contacto">Escríbenos</a>
-            </div>
-          </div>
-        </section>
-
-        <section className="features">
-          <div><span>🌱</span><h3>Grano de origen</h3><p>Tostado en pequeños lotes por un tostador local.</p></div>
-          <div><span>🥐</span><h3>Horno propio</h3><p>Todo lo dulce sale de nuestra cocina cada mañana.</p></div>
-          <div><span>🐾</span><h3>Pet friendly</h3><p>Tu perro también es vecino: agua y galleta incluidas.</p></div>
-        </section>
-
         <section id="carta" className="section">
-          <h2>Nuestra carta</h2>
-          <ul className="menu">
-            {MENU.map((item) => (
-              <li key={item.name}>
-                <div>
-                  <h3>{item.name}</h3>
-                  <p>{item.desc}</p>
-                </div>
-                <span className="price">{item.price}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="visitanos" className="section visit">
-          <div>
-            <h2>Visítanos</h2>
-            <p className="address">Calle del Olivo 12<br />Barrio de la Estación</p>
-            <p>A dos minutos de la parada de metro, con terraza al sol por la mañana.</p>
+          <div className="section-head">
+            <h2>Lo que más pedís</h2>
+            <p>Grano tostado en el barrio y bollería del día.</p>
           </div>
-          <table className="hours">
-            <tbody>
-              {HOURS.map(([d, h]) => (
-                <tr key={d}><th scope="row">{d}</th><td>{h}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="cards">
+            {PICKS.map((p) => (
+              <article key={p.id} className="card">
+                <img src={img(p.id, 700)} alt={p.name} loading="lazy" width="700" height="525" />
+                <div className="card-body">
+                  <h3>{p.name}</h3>
+                  <span className="price">{p.price}</span>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
-        <section id="contacto" className="section contact">
-          <h2>Contacto</h2>
-          <p>¿Reservas para grupos, encargos de tartas o simplemente una pregunta? Escríbenos.</p>
-          <ContactForm />
+        <section id="contacto" className="section split">
+          <div className="info">
+            <h2>Visítanos</h2>
+            <p className="address">Calle del Olivo 12 · Barrio de la Estación</p>
+            <dl className="hours">
+              <dt>Lun – Vie</dt><dd>7:30 – 19:00</dd>
+              <dt>Sábado</dt><dd>9:00 – 20:00</dd>
+              <dt>Domingo</dt><dd>9:00 – 14:00</dd>
+            </dl>
+          </div>
+          <div>
+            <h2>Escríbenos</h2>
+            <ContactForm />
+          </div>
         </section>
       </main>
 
       <footer className="footer">
-        <p>© {new Date().getFullYear()} Café La Esquina · Cafetería ficticia creada como práctica.</p>
+        © {new Date().getFullYear()} Café La Esquina · Cafetería ficticia de práctica · Fotos: Unsplash
       </footer>
     </>
   )
