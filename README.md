@@ -18,3 +18,7 @@ Los envíos van a la tabla `public.contact_messages` (migración en `supabase/mi
 ## Despliegue
 
 `.github/workflows/deploy.yml` construye y publica en GitHub Pages en cada push a `main`.
+
+## Otros proyectos en este repositorio
+
+- [`glamping-inspira/`](glamping-inspira/README.md): catálogo de domos y excursiones con buscador para Glamping Inspira (React + Tailwind + localStorage). Se publica en `/glamping/`.
