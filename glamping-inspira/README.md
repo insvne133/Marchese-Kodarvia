@@ -4,7 +4,8 @@ Catálogo web para un glamping chico frente al lago (alias **Glamping Inspira by
 
 - **Stack:** React 19, Tailwind CSS 4, Vite, localStorage, Vitest
 - **Idioma:** español rioplatense
-- **Vista previa:** se publica con GitHub Pages en `/glamping/` del sitio del repositorio cuando el cambio llega a `main` (ver `.github/workflows/deploy.yml`).
+- **Vista previa:** https://insvne133.github.io/Marchese-Kodarvia/glamping/ (GitHub Pages, se publica en cada push a `main` con `.github/workflows/deploy.yml`).
+- **Repositorio:** https://github.com/insvne133/Marchese-Kodarvia (carpeta `glamping-inspira/`).
 
 ## Uso local
 
@@ -16,6 +17,17 @@ npm test         # pruebas de dominio (Vitest)
 npm run build    # genera dist/
 npm run semilla  # regenera src/domain/semilla.json con el motor real
 ```
+
+## Recorrido rápido para revisar
+
+1. Abrí la vista previa en un celular o con el navegador a 360 px.
+2. En **Catálogo**, buscá «piramide» y combiná «jacuzzi» con el filtro **Servicios**.
+3. Elegí una llegada en noviembre y activá **Solo lo disponible en mi llegada**: se ocultan Arrayanes y Cerro Bayo.
+4. Guardá una unidad y dos servicios, elegí otra unidad (aviso de reemplazo) y en **Mi lista** cambiá las noches.
+5. Probá **Compartir por WhatsApp** y **Copiar texto**, recargá la página y la lista sigue ahí.
+6. Con el perfil **Operación**, tocá **Guardar como solicitud**. Pasá a **Revisor**, tomala en revisión y resolvela.
+7. En **Conciliación**, mirá que todo coincida y probá **Hacer fallar el próximo guardado** y **Simular cambio desde otra pestaña**.
+8. Para la migración, descargá la **copia v1 de prueba** y restaurala desde el mismo panel.
 
 ## Pantallas
 
