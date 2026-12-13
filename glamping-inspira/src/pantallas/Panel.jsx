@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { conciliar, exportarCSV, indicadores } from '../domain/conciliacion.js'
 import { pesos } from '../domain/dinero.js'
 import { leerCopia } from '../domain/esquema.js'
+import { LISTA_VACIA } from '../domain/lista.js'
 import { useApp } from '../estado.jsx'
 import { Aviso, Boton, claseInput, cx, SinDatos, Titulo } from '../ui.jsx'
 import { Actor, fechaHora } from './comunes.jsx'
@@ -19,7 +20,8 @@ const num = (v) => v.toLocaleString('es-AR', { maximumFractionDigits: 1 })
 const fmtValor = (concepto, v) => (v === null ? '—' : concepto.startsWith('Importe') ? pesos(v) : v)
 
 function Copias() {
-  const { estado, restaurar, simularFallo, falloSimulado, simularCambioExterno, setAviso } = useApp()
+  const { estado, restaurar, reiniciarConSemilla, setLista, simularFallo, falloSimulado, simularCambioExterno, setAviso } = useApp()
+  const [reiniciar, setReiniciar] = useState(false)
   const [texto, setTexto] = useState('')
   const [revision, setRevision] = useState(null)
   const [resultado, setResultado] = useState(null)
@@ -54,6 +56,26 @@ function Copias() {
           </Aviso>
         )}
         {resultado && !resultado.ok && <Aviso tipo="error">{resultado.error.mensaje}</Aviso>}
+      </div>
+      <div className="mt-5 border-t border-bosque/10 pt-4">
+        <h3 className="font-titulo text-lg text-bosque">Volver a los datos de ejemplo</h3>
+        {!reiniciar ? (
+          <Boton variante="fantasma" className="mt-2" onClick={() => setReiniciar(true)}>Reiniciar datos de ejemplo…</Boton>
+        ) : (
+          <Aviso tipo="alerta" className="mt-2">
+            <p>Borra las solicitudes, reservas y cambios de este navegador y vacía la lista de interés. Solo toca las claves de esta app.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Boton variante="peligro" onClick={() => {
+                const r = reiniciarConSemilla()
+                setReiniciar(false)
+                if (!r.ok) return setAviso({ tipo: 'error', texto: r.error.mensaje })
+                setLista(() => LISTA_VACIA)
+                setAviso({ tipo: 'ok', texto: 'Listo: volviste a los datos de ejemplo.' })
+              }}>Sí, reiniciar</Boton>
+              <Boton variante="fantasma" onClick={() => setReiniciar(false)}>Cancelar</Boton>
+            </div>
+          </Aviso>
+        )}
       </div>
       <div className="mt-5 border-t border-bosque/10 pt-4">
         <h3 className="font-titulo text-lg text-bosque">Probar fallos (demo)</h3>

@@ -18,6 +18,51 @@ npm run build    # genera dist/
 npm run semilla  # regenera src/domain/semilla.json con el motor real
 ```
 
+## Dónde está cada cosa
+
+```
+glamping-inspira/
+├── index.html, vite.config.js, package.json
+├── public/fotos/          fotos WebP con licencia libre (ver Créditos)
+├── scripts/generar-semilla.mjs
+└── src/
+    ├── main.jsx, App.jsx  arranque, encabezado, selector de perfil y navegación
+    ├── estado.jsx         contexto de React: estado, guardado y conflictos entre pestañas
+    ├── ui.jsx, index.css  componentes comunes y tokens de color y tipografía
+    ├── fotos.js           créditos de cada foto
+    ├── pantallas/         una pantalla por archivo (Catálogo, Ficha, Lista, Solicitudes, Propuestas, Panel, Recuperación, Créditos)
+    └── domain/            lógica sin React: catálogo, búsqueda, lista, mensaje, disponibilidad,
+                           motor de comandos, esquema y migración, persistencia, conciliación,
+                           semilla y pruebas (*.test.js)
+```
+
+## Qué está simulado
+
+No se conecta ningún servicio externo. Todo lo que parece un envío es local:
+
+| Funcionalidad | Cómo se comporta |
+|---|---|
+| **Compartir por WhatsApp** | Abre `https://wa.me/?text=…` con el texto de la consulta, sin número de destino. No se envía nada solo: la persona elige el contacto en WhatsApp. |
+| **Copiar texto** | Copia el mismo texto al portapapeles del navegador. |
+| **Guardar como solicitud** | Crea la solicitud en localStorage. No se manda correo ni aviso a nadie. |
+| **Reservas y estadías** | Bloquean cupos dentro de la demo. No hay cobros, señas ni pasarela de pago. |
+| **Perfiles Operación, Revisor y Auditor** | Se eligen en el encabezado, sin contraseña. Los permisos se validan en el motor, no son seguridad real. |
+| **Cambio en otra pestaña y fallo de guardado** | Botones del **Panel** que simulan un conflicto de revisión y un error de localStorage para probar la recuperación. |
+| **Exportar CSV** | Descarga un archivo generado en el navegador. |
+
+## Datos de ejemplo y cómo reiniciarlos
+
+La primera vez que se abre la app se cargan datos sintéticos (13 ítems del catálogo, solicitudes, una reserva, una estadía y dos propuestas; ver [Semilla](#semilla)). Se guardan en estas claves de localStorage:
+
+- `glamping-inspira:estado`: catálogo, solicitudes, reservas, eventos y comandos
+- `glamping-inspira:lista`: la lista de interés
+- `glamping-inspira:perfil`: el perfil elegido
+
+Para volver al estado inicial hay dos caminos:
+
+1. **Desde la app:** pantalla **Conciliación** (`#/conciliacion`), sección **Copias y recuperación**, botón **Reiniciar datos de ejemplo…** y luego **Sí, reiniciar**. Vacía también la lista de interés. (Si la copia guardada está dañada, la app muestra la pantalla de recuperación con la opción **Empezar de cero con los datos de ejemplo…**.)
+2. **Desde el navegador:** DevTools → Application → Local Storage → borrar las claves que empiezan con `glamping-inspira:` y recargar. También sirve pegar en la consola `Object.keys(localStorage).filter(k => k.startsWith('glamping-inspira:')).forEach(k => localStorage.removeItem(k))` y recargar.
+
 ## Recorrido rápido para revisar
 
 1. Abrí la vista previa en un celular o con el navegador a 360 px.
