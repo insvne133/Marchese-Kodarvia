@@ -23,19 +23,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            glamping-inspira/package-lock.json
       - run: npm ci
-      - run: npm run build
-      # Catálogo de Glamping Inspira, publicado en /glamping/
-      - run: npm ci
-        working-directory: glamping-inspira
       - run: npm test
-        working-directory: glamping-inspira
       - run: npm run build
-        working-directory: glamping-inspira
-      - run: cp -r glamping-inspira/dist dist/glamping
+      # Copia en /glamping/ para que siga funcionando el enlace de la primera entrega
+      - run: mkdir dist-glamping && cp -r dist/. dist-glamping/ && mv dist-glamping dist/glamping
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

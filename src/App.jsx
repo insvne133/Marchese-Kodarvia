@@ -1,106 +1,166 @@
-import { useState } from 'react'
-import { sendContact } from './contact.js'
+import { useEffect, useRef } from 'react'
+import { pesos } from './domain/dinero.js'
+import { calcularTotal } from './domain/lista.js'
+import { PERFILES } from './domain/motor.js'
+import { useApp } from './estado.jsx'
+import Catalogo from './pantallas/Catalogo.jsx'
+import Creditos from './pantallas/Creditos.jsx'
+import Ficha from './pantallas/Ficha.jsx'
+import Lista from './pantallas/Lista.jsx'
+import Panel from './pantallas/Panel.jsx'
+import Portada from './pantallas/Portada.jsx'
+import Propuestas from './pantallas/Propuestas.jsx'
+import Recuperacion from './pantallas/Recuperacion.jsx'
+import SolicitudDetalle from './pantallas/SolicitudDetalle.jsx'
+import Solicitudes from './pantallas/Solicitudes.jsx'
+import { Aviso, cx, Icono, useRuta } from './ui.jsx'
 
-// Fotos de Unsplash (licencia libre)
-const img = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
-const HERO = '1453614512568-c4024d13c247'
-
-const PICKS = [
-  { id: '1509042239860-f550ce710b93', name: 'Flat white', price: '2,80 €' },
-  { id: '1461023058943-07fcbe16d735', name: 'Cold brew', price: '3,20 €' },
-  { id: '1495474472287-4d71bcdd2085', name: 'Café para llevar', price: '1,60 €' },
+const NAV = [
+  { ruta: '/', texto: 'Inicio' },
+  { ruta: '/catalogo', texto: 'Catálogo' },
+  { ruta: '/lista', texto: 'Mi lista' },
+  { ruta: '/solicitudes', texto: 'Solicitudes' },
+  { ruta: '/propuestas', texto: 'Propuestas' },
+  { ruta: '/conciliacion', texto: 'Conciliación' },
 ]
 
-function ContactForm() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [status, setStatus] = useState('idle') // idle | sending | ok | error
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value })
-
-  async function onSubmit(e) {
-    e.preventDefault()
-    setStatus('sending')
-    try {
-      await sendContact(form)
-      setStatus('ok')
-      setForm({ name: '', email: '', message: '' })
-    } catch (err) {
-      console.error(err)
-      setStatus('error')
-    }
-  }
-
+function Encabezado({ ruta }) {
+  const { perfil, setPerfil, lista } = useApp()
+  const cantidad = (lista.unidadId ? 1 : 0) + lista.itemIds.length
+  const activa = (r) => (r === '/' ? ruta === '/' : ruta.startsWith(r) || (r === '/catalogo' && ruta.startsWith('/item')))
   return (
-    <form className="form" onSubmit={onSubmit}>
-      <div className="row">
-        <input name="name" placeholder="Nombre" aria-label="Nombre" value={form.name} onChange={update} required maxLength={100} autoComplete="name" />
-        <input name="email" type="email" placeholder="Email" aria-label="Email" value={form.email} onChange={update} required maxLength={200} autoComplete="email" />
+    <header className="sticky top-0 z-30 border-b border-bosque/10 bg-arena/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3">
+        <a href="#/" className="flex items-center gap-2">
+          <img src="./favicon.svg" alt="" className="size-8" />
+          <span className="leading-tight">
+            <span className="block font-titulo text-lg font-semibold text-bosque">Glamping Inspira</span>
+            <span className="block text-[11px] text-tinta/70">by Visionnaire · catálogo</span>
+          </span>
+        </a>
+        <label className="flex items-center gap-2 text-xs text-tinta/80">
+          <span className="hidden sm:inline">Perfil de demo</span>
+          <select
+            value={perfil}
+            onChange={(e) => setPerfil(e.target.value)}
+            className="min-h-10 rounded-lg border border-bosque/25 bg-white px-2 text-sm font-bold text-bosque"
+            aria-label="Perfil de demo (no es una cuenta real)"
+          >
+            {Object.values(PERFILES).map((p) => (
+              <option key={p.id} value={p.id}>{p.nombre}</option>
+            ))}
+          </select>
+        </label>
       </div>
-      <textarea name="message" rows={4} placeholder="¿En qué te ayudamos?" aria-label="Mensaje" value={form.message} onChange={update} required maxLength={2000} />
-      <button className="btn" type="submit" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Enviando…' : 'Enviar'}
-      </button>
-      <p className="form-status" role="status" aria-live="polite">
-        {status === 'ok' && <span className="ok">¡Gracias! Te respondemos pronto.</span>}
-        {status === 'error' && <span className="err">No se pudo enviar. Inténtalo de nuevo.</span>}
-      </p>
-    </form>
+      <nav aria-label="Secciones" className="sin-barra mx-auto max-w-6xl overflow-x-auto px-2">
+        <ul className="flex min-w-max gap-1 py-2">
+          {NAV.map((n) => (
+            <li key={n.ruta}>
+              <a
+                href={`#${n.ruta}`}
+                aria-current={activa(n.ruta) ? 'page' : undefined}
+                className={cx(
+                  'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold',
+                  activa(n.ruta) ? 'bg-bosque text-white' : 'text-bosque hover:bg-niebla',
+                )}
+              >
+                {n.texto}
+                {n.ruta === '/lista' && cantidad > 0 && (
+                  <span className={cx('rounded-full px-1.5 text-xs', activa(n.ruta) ? 'bg-white text-bosque' : 'bg-dorado text-bosque')}>{cantidad}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  )
+}
+
+function BarraLista({ ruta }) {
+  const { lista, estado } = useApp()
+  const cantidad = (lista.unidadId ? 1 : 0) + lista.itemIds.length
+  if (!cantidad || !(ruta.startsWith('/catalogo') || ruta.startsWith('/item'))) return null
+  const { total } = calcularTotal(lista, estado.entidades.catalogo, estado.entidades.config.personasExcursion)
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 p-3 sm:hidden">
+      <a href="#/lista" className="flex min-h-12 items-center justify-between rounded-2xl bg-bosque px-4 text-white shadow-lg">
+        <span className="flex items-center gap-2 font-bold"><Icono nombre="corazon" /> Mi lista · {cantidad}</span>
+        <span className="font-bold">{pesos(total)}</span>
+      </a>
+    </div>
+  )
+}
+
+function AvisoGlobal() {
+  const { aviso, setAviso, hayCambiosExternos, marcarRevisado } = useApp()
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!aviso) return
+    const t = setTimeout(() => setAviso(null), 6000)
+    return () => clearTimeout(t)
+  }, [aviso, setAviso])
+  return (
+    <div className="mx-auto max-w-6xl px-4" aria-live="polite" ref={ref}>
+      {hayCambiosExternos && (
+        <Aviso tipo="alerta" className="mt-3">
+          Hay cambios guardados desde otra pestaña. Revisá los datos antes de seguir.{' '}
+          <button type="button" className="font-bold underline" onClick={marcarRevisado}>Ya los revisé</button>
+        </Aviso>
+      )}
+      {aviso && (
+        <Aviso tipo={aviso.tipo} className="mt-3 flex items-start justify-between gap-3">
+          <span>{aviso.texto}</span>
+          <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso" className="shrink-0"><Icono nombre="x" className="size-4" /></button>
+        </Aviso>
+      )}
+    </div>
   )
 }
 
 export default function App() {
+  const ruta = useRuta()
+  const { estado, errorCarga } = useApp()
+  if (!estado) return <Recuperacion error={errorCarga} />
+
+  let pantalla
+  const partes = ruta.split('/').filter(Boolean)
+  if (ruta === '/') pantalla = <Portada />
+  else if (partes[0] === 'catalogo') pantalla = <Catalogo />
+  else if (partes[0] === 'item') pantalla = <Ficha id={decodeURIComponent(partes[1] ?? '')} />
+  else if (partes[0] === 'lista') pantalla = <Lista />
+  else if (partes[0] === 'solicitudes' && partes[1]) pantalla = <SolicitudDetalle id={decodeURIComponent(partes[1])} />
+  else if (partes[0] === 'solicitudes') pantalla = <Solicitudes />
+  else if (partes[0] === 'propuestas') pantalla = <Propuestas />
+  else if (partes[0] === 'conciliacion') pantalla = <Panel />
+  else if (partes[0] === 'creditos') pantalla = <Creditos />
+  else pantalla = (
+    <div className="mx-auto max-w-6xl px-4 py-16">
+      <h1 className="text-3xl">No encontramos esa página</h1>
+      <a className="mt-4 inline-block font-bold text-lago underline" href="#/catalogo">Ir al catálogo</a>
+    </div>
+  )
+
   return (
-    <>
-      <header className="hero" style={{ '--hero': `url(${img(HERO, 1800)})` }}>
-        <nav className="nav">
-          <a href="#" className="logo">La Esquina</a>
-          <a href="#contacto" className="nav-cta">Contacto</a>
-        </nav>
-        <div className="hero-inner">
-          <p className="eyebrow">Café de especialidad · desde 2014</p>
-          <h1>Tu café de barrio,<br />hecho con calma.</h1>
-          <a className="btn" href="#carta">Ver la carta</a>
-        </div>
-      </header>
-
-      <main>
-        <section id="carta" className="section">
-          <div className="section-head">
-            <h2>Lo que más pedís</h2>
-            <p>Grano tostado en el barrio y bollería del día.</p>
-          </div>
-          <div className="cards">
-            {PICKS.map((p) => (
-              <article key={p.id} className="card">
-                <img src={img(p.id, 700)} alt={p.name} loading="lazy" width="700" height="525" />
-                <div className="card-body">
-                  <h3>{p.name}</h3>
-                  <span className="price">{p.price}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="contacto" className="section split">
-          <div className="info">
-            <h2>Visítanos</h2>
-            <p className="address">Calle del Olivo 12 · Barrio de la Estación</p>
-            <dl className="hours">
-              <dt>Lun – Vie</dt><dd>7:30 – 19:00</dd>
-              <dt>Sábado</dt><dd>9:00 – 20:00</dd>
-              <dt>Domingo</dt><dd>9:00 – 14:00</dd>
-            </dl>
-          </div>
-          <div>
-            <h2>Escríbenos</h2>
-            <ContactForm />
-          </div>
-        </section>
+    <div className="flex min-h-dvh flex-col">
+      <a href="#principal" onClick={(e) => { e.preventDefault(); document.getElementById('principal')?.focus() }} className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:p-2">
+        Saltar al contenido
+      </a>
+      <Encabezado ruta={ruta} />
+      <AvisoGlobal />
+      <main id="principal" tabIndex={-1} className={cx('flex-1 outline-none', ruta === '/' ? '' : 'pb-24 sm:pb-10')}>
+        {pantalla}
       </main>
-
-      <footer className="footer">
-        © {new Date().getFullYear()} Café La Esquina · Cafetería ficticia de práctica · Fotos: Unsplash
+      <BarraLista ruta={ruta} />
+      <footer className="border-t border-bosque/10 bg-bosque text-niebla">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p><span className="font-titulo text-base text-white">Glamping Inspira</span> · Demo con datos de ejemplo. Sin reservas ni pagos reales.</p>
+          <p className="flex gap-4">
+            <a className="underline" href="#/creditos">Créditos de fotos</a>
+            <span>Perfiles locales de demo, no son cuentas.</span>
+          </p>
+        </div>
       </footer>
-    </>
+    </div>
   )
 }
